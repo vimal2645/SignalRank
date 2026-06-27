@@ -1,0 +1,1 @@
+- [SignalRank architecture](signalrank-arch.md) — key decisions: role column, Gemini SDK version, PDF pipeline, job auth pattern

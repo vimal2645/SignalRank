@@ -9,13 +9,14 @@ export default function Onboarding() {
   const [error, setError] = useState(null);
 
   const handleSelectRole = async (role) => {
+    // role is "candidate" or "recruiter" — matching the DB constraint
     if (!user) return;
     setLoading(true);
     setError(null);
     try {
       const { error: updateError } = await supabase
         .from("profiles")
-        .update({ account_type: role })
+        .update({ role })
         .eq("id", user.id);
 
       if (updateError) throw updateError;
@@ -33,8 +34,6 @@ export default function Onboarding() {
   return (
     <div className="onboarding-page">
       <div className="onboarding-mesh" />
-
-      {/* Floating orbs */}
       <div className="hero-orb hero-orb-1" style={{ opacity: 0.08 }} />
       <div className="hero-orb hero-orb-2" style={{ opacity: 0.08 }} />
 
@@ -84,16 +83,10 @@ export default function Onboarding() {
             <p className="role-desc">
               Upload your resume, get AI-verified, practice mock interviews, and land your dream role faster.
             </p>
-            <div style={{
-              marginTop: "1.5rem",
-              display: "flex",
-              flexWrap: "wrap",
-              gap: "0.375rem"
-            }}>
+            <div style={{ marginTop: "1.5rem", display: "flex", flexWrap: "wrap", gap: "0.375rem" }}>
               {["Resume AI", "Mock Interview", "Skill Gap Analysis"].map(t => (
                 <span key={t} style={{
-                  fontSize: "0.7rem",
-                  padding: "0.2rem 0.6rem",
+                  fontSize: "0.7rem", padding: "0.2rem 0.6rem",
                   borderRadius: "100px",
                   background: "rgba(59,130,246,0.1)",
                   color: "#93c5fd",
@@ -104,28 +97,22 @@ export default function Onboarding() {
             </div>
           </button>
 
-          {/* Hirer */}
+          {/* Hirer → stored as "recruiter" in DB */}
           <button
             className="role-card role-card-hirer"
-            onClick={() => handleSelectRole("hirer")}
+            onClick={() => handleSelectRole("recruiter")}
             disabled={loading}
           >
             <div className="role-card-glow role-card-glow-violet" />
             <div className="role-icon">🎯</div>
             <h2 className="role-title">I'm a Hirer</h2>
             <p className="role-desc">
-              Review AI-scored candidates, make data-driven hiring decisions, and build your ideal team.
+              Post jobs, review AI-scored candidates, make data-driven hiring decisions, and build your ideal team.
             </p>
-            <div style={{
-              marginTop: "1.5rem",
-              display: "flex",
-              flexWrap: "wrap",
-              gap: "0.375rem"
-            }}>
+            <div style={{ marginTop: "1.5rem", display: "flex", flexWrap: "wrap", gap: "0.375rem" }}>
               {["Candidate Scores", "AI Insights", "Hire/Reject"].map(t => (
                 <span key={t} style={{
-                  fontSize: "0.7rem",
-                  padding: "0.2rem 0.6rem",
+                  fontSize: "0.7rem", padding: "0.2rem 0.6rem",
                   borderRadius: "100px",
                   background: "rgba(124,58,237,0.1)",
                   color: "#c4b5fd",

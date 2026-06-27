@@ -1,7 +1,7 @@
 """
 SignalRank — FastAPI Main App
-Starts with: uvicorn api.main:app --reload --port 8000
-(run from ai-portal root directory)
+Start with: uvicorn api.main:app --reload --host 0.0.0.0 --port 8000
+(run from the project root directory)
 """
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -10,6 +10,7 @@ from .score_interview import router as score_router
 from .learn_model import router as learn_router
 from .vet_resume import router as vet_router
 from .mock_interview import router as mock_router
+from .jobs import router as jobs_router
 
 app = FastAPI(
     title="SignalRank API",
@@ -25,12 +26,12 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Include all the API routers
 app.include_router(interview_router)
 app.include_router(score_router)
 app.include_router(learn_router)
 app.include_router(vet_router)
 app.include_router(mock_router)
+app.include_router(jobs_router)
 
 
 @app.get("/health")

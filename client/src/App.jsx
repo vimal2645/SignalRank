@@ -1,33 +1,40 @@
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { useSupabase } from "./hooks/useSupabase";
+import { ToastProvider } from "./components/Toast";
 import Home from "./pages/Home";
 import InterviewRoom from "./pages/InterviewRoom";
 import Onboarding from "./pages/Onboarding";
 import CandidateDashboard from "./pages/CandidateDashboard";
 import HireDashboard from "./pages/HireDashboard";
+import HirerDashboard from "./pages/HirerDashboard";
+import PublicProfile from "./pages/PublicProfile";
 
 // Auth guard: redirects to / if not logged in
 function RequireAuth({ children }) {
   const { user, loading } = useSupabase();
   const location = useLocation();
-  
+
   if (loading) return <AppLoader />;
   if (!user) return <Navigate to="/" state={{ from: location }} replace />;
   return children;
 }
 
-// Role guard: redirects to /onboarding if no role selected
+// Role guard: checks profile.role and redirects if wrong role
 function RequireRole({ children, role }) {
   const { user, profile, loading } = useSupabase();
-  
+
   if (loading) return <AppLoader />;
   if (!user) return <Navigate to="/" replace />;
-  if (!profile?.account_type) return <Navigate to="/onboarding" replace />;
-  if (role && profile.account_type !== role) {
-    // Wrong role → send to their correct dashboard
-    const redirect = profile.account_type === "candidate" ? "/dashboard" : "/hire";
+
+  // Profile loaded but no role → onboarding
+  if (!profile?.role) return <Navigate to="/onboarding" replace />;
+
+  // Wrong role → send to correct dashboard
+  if (role && profile.role !== role) {
+    const redirect = profile.role === "candidate" ? "/dashboard" : "/hire";
     return <Navigate to={redirect} replace />;
   }
+
   return children;
 }
 
@@ -55,65 +62,80 @@ export default function App() {
   if (loading) return <AppLoader />;
 
   return (
-    <BrowserRouter>
-      <Routes>
-        {/* Public landing page */}
-        <Route path="/" element={<Home user={user} onSignIn={signInWithGoogle} />} />
+    <ToastProvider>
+      <BrowserRouter>
+        <Routes>
+          {/* Public landing page */}
+          <Route path="/" element={<Home user={user} onSignIn={signInWithGoogle} />} />
 
-        {/* Onboarding — must be logged in */}
-        <Route
-          path="/onboarding"
-          element={
-            <RequireAuth>
-              <Onboarding user={user} profile={profile} />
-            </RequireAuth>
-          }
-        />
+          {/* Public profile */}
+          <Route path="/profile/:candidateId" element={<PublicProfile />} />
 
-        {/* Candidate Dashboard */}
-        <Route
-          path="/dashboard"
-          element={
-            <RequireRole role="candidate">
-              <CandidateDashboard user={user} profile={profile} signOut={signOut} />
-            </RequireRole>
-          }
-        />
+          {/* Onboarding — must be logged in */}
+          <Route
+            path="/onboarding"
+            element={
+              <RequireAuth>
+                <Onboarding user={user} profile={profile} />
+              </RequireAuth>
+            }
+          />
 
-        {/* Hirer Dashboard */}
-        <Route
-          path="/hire"
-          element={
-            <RequireRole role="hirer">
-              <HireDashboard user={user} profile={profile} signOut={signOut} />
-            </RequireRole>
-          }
-        />
+          {/* Candidate Dashboard */}
+          <Route
+            path="/dashboard"
+            element={
+              <RequireRole role="candidate">
+                <CandidateDashboard user={user} profile={profile} signOut={signOut} />
+              </RequireRole>
+            }
+          />
 
-        {/* Interview Room — requires auth */}
-        <Route
-          path="/interview"
-          element={
-            <RequireAuth>
-              <InterviewRoom user={user} />
-            </RequireAuth>
-          }
-        />
+          {/* Hirer Dashboard — main view with candidates list */}
+          <Route
+            path="/hire"
+            element={
+              <RequireRole role="recruiter">
+                <HireDashboard user={user} profile={profile} signOut={signOut} />
+              </RequireRole>
+            }
+          />
 
-        {/* Smart redirect: logged-in users going to "/" get sent to dashboard */}
-        <Route
-          path="/app"
-          element={
-            !user ? <Navigate to="/" replace /> :
-            !profile?.account_type ? <Navigate to="/onboarding" replace /> :
-            profile.account_type === "candidate" ? <Navigate to="/dashboard" replace /> :
-            <Navigate to="/hire" replace />
-          }
-        />
+          {/* Hirer Dashboard — job management */}
+          <Route
+            path="/hire/jobs"
+            element={
+              <RequireRole role="recruiter">
+                <HirerDashboard user={user} profile={profile} signOut={signOut} />
+              </RequireRole>
+            }
+          />
 
-        {/* Catch-all */}
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </BrowserRouter>
+          {/* Interview Room — requires auth */}
+          <Route
+            path="/interview"
+            element={
+              <RequireAuth>
+                <InterviewRoom user={user} />
+              </RequireAuth>
+            }
+          />
+
+          {/* Smart redirect for logged-in users */}
+          <Route
+            path="/app"
+            element={
+              !user ? <Navigate to="/" replace /> :
+              !profile?.role ? <Navigate to="/onboarding" replace /> :
+              profile.role === "candidate" ? <Navigate to="/dashboard" replace /> :
+              <Navigate to="/hire" replace />
+            }
+          />
+
+          {/* Catch-all */}
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </BrowserRouter>
+    </ToastProvider>
   );
 }

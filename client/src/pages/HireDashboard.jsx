@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import { Link } from "react-router-dom";
 import CandidateCard from "../components/CandidateCard";
 import ScoreChart from "../components/ScoreChart";
 import { supabase } from "../lib/supabase";
@@ -144,6 +145,11 @@ export default function HireDashboard({ user, profile }) {
           <p className="dashboard-subtitle">
             Track candidates, review scores, and make data-driven hiring decisions
           </p>
+        </div>
+        <div style={{ display: "flex", gap: "0.75rem", alignItems: "center" }}>
+          <Link to="/hire/jobs" className="btn btn-ghost btn-sm">
+            📋 Manage Jobs
+          </Link>
         </div>
       </div>
 

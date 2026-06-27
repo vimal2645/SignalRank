@@ -1,0 +1,17 @@
+[project]
+name = "repl-nix-workspace"
+version = "0.1.0"
+description = "Add your description here"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi==0.115.0",
+    "google-genai==1.14.0",
+    "groq>=0.9.0",
+    "pdfminer-six==20231228",
+    "pypdf==4.3.1",
+    "python-docx==1.1.2",
+    "python-dotenv==1.0.1",
+    "python-multipart==0.0.9",
+    "supabase==2.11.0",
+    "uvicorn==0.30.0",
+]
